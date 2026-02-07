@@ -1,0 +1,1008 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options Trading Calculator - Live Data</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+  }
+  
+  .header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  
+  .header p {
+    opacity: 0.9;
+    font-size: 14px;
+  }
+  
+  .api-setup {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 20px 30px;
+    display: none;
+  }
+  
+  .api-setup.show {
+    display: block;
+  }
+  
+  .api-setup h3 {
+    color: #856404;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  
+  .api-setup p {
+    color: #856404;
+    font-size: 14px;
+    line-margin-bottom: 10px;
+  }
+  
+  .api-setup ol {
+    margin-left: 20px;
+    margin-bottom: 10px;
+    color: #856404;
+  }
+  
+  .api-setup li {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  
+  .api-setup a {
+    color: #0056b3;
+    font-weight: 600;
+  }
+  
+  .api-input-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .api-input-group input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid #ffc107;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  
+  .api-input-group button {
+    background: #28a745;
+    padding: 8px 20px;
+  }
+  
+  .api-input-group button:hover {
+    background: #218838;
+  }
+  
+  .content {
+    padding: 30px;
+  }
+  
+  .input-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+  }
+  
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+  }
+  
+  input, select {
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+  }
+  
+  input:focus, select:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  
+  .stock-fetch {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  
+  .stock-fetch input {
+    flex: 1;
+  }
+  
+  button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+  
+  button:active {
+    transform: translateY(0);
+  }
+  
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  .calculate-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  
+  .results-section {
+    display: none;
+  }
+  
+  .results-section.show {
+    display: block;
+  }
+  
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+  }
+  
+  .result-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+  }
+  
+  .result-card h3 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  
+  .result-card .value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  
+  .result-card.profit .value {
+    color: #27ae60;
+  }
+  
+  .result-card.loss .value {
+    color: #e74c3c;
+  }
+  
+  .price-targets {
+    background: #fff;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+  }
+  
+  .target-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .target-row:last-child {
+    border-bottom: none;
+  }
+  
+  .target-label {
+    font-weight: 600;
+    color: #555;
+  }
+  
+  .target-value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  
+  .recommendation {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px;
+  }
+  
+  .recommendation h3 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .recommendation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+  }
+  
+  .rec-item {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .rec-item h4 {
+    font-size: 14px;
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+  
+  .rec-item .rec-value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  
+  .strategy-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+  
+  .strategy-badge.good {
+    background: #27ae60;
+  }
+  
+  .strategy-badge.bad {
+    background: #e74c3c;
+  }
+  
+  .strategy-badge.neutral {
+    background: #f39c12;
+  }
+  
+  .stock-info {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    border: 2px solid #667eea;
+  }
+  
+  .stock-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+  
+  .stock-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  
+  .stock-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  
+  .stock-change {
+    font-size: 16px;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+  
+  .stock-change.positive {
+    color: #27ae60;
+  }
+  
+  .stock-change.negative {
+    color: #e74c3c;
+  }
+  
+  .stock-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  
+  .stock-info-row:last-child {
+    border-bottom: none;
+  }
+  
+  .stock-info-label {
+    color: #666;
+    font-weight: 600;
+  }
+  
+  .stock-info-value {
+    color: #2c3e50;
+    font-weight: 700;
+  }
+  
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 10px;
+    color: #667eea;
+    font-weight: 600;
+  }
+  
+  .loading.show {
+    display: block;
+  }
+  
+  .error {
+    background: #fee;
+    color: #c33;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    display: none;
+  }
+  
+  .error.show {
+    display: block;
+  }
+  
+  .success {
+    background: #efe;
+    color: #2a7;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    display: none;
+  }
+  
+  .success.show {
+    display: block;
+  }
+  
+  @media (max-width: 768px) {
+    .recommendation-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .stock-fetch {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .stock-fetch button {
+      width: 100%;
+    }
+    
+    .stock-info-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📈 Options Trading Calculator</h1>
+    <p>Live market data powered by Finnhub - Analyze profit/loss and get strategy recommendations</p>
+  </div>
+  
+  <div class="api-setup" id="apiSetup">
+    <h3>🔑 Setup Required - Get Your Free Finnhub API Key</h3>
+    <p>To fetch live stock data, you need a free Finnhub API key:</p>
+    <ol>
+      <li>Visit <a href="https://finnhub.io/register" target="_blank">Finnhub.io</a> and create a free account</li>
+      <li>Copy your API key from the dashboard</li>
+      <li>Paste it below and click "Save API Key"</li>
+    </ol>
+    <div class="api-input-group">
+      <input type="text" id="apiKeyInput" placeholder="Paste your Finnhub API key here">
+      <button onclick="saveApiKey()">Save API Key</button>
+    </div>
+  </div>
+  
+  <div class="content">
+    <div class="input-section">
+      <div class="section-title">
+        <span>🎯</span>
+        <span>Stock Information</span>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group stock-fetch">
+          <div style="flex: 1;">
+            <label>Stock Symbol (e.g., AAPL, TSLA, MSFT)</label>
+            <input type="text" id="stockSymbol" placeholder="Enter stock symbol">
+          </div>
+          <button onclick="fetchStockPrice()" id="fetchBtn">🔄 Get Live Data</button>
+        </div>
+      </div>
+      
+      <div class="loading" id="loading">🔄 Fetching live market data...</div>
+      <div class="error" id="error"></div>
+      <div class="success" id="success"></div>
+      
+      <div id="stockInfoDisplay" style="display: none;"></div>
+      
+      <div class="form-row" style="margin-top: 20px;">
+        <div class="form-group">
+          <label>Current Stock Price ($)</label>
+          <input type="number" id="currentPrice" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+          <label>Daily High ($)</label>
+          <input type="number" id="dailyHigh" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Weekly High ($) - Estimated</label>
+          <input type="number" id="weeklyHigh" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+          <label>Monthly High ($) - Estimated</label>
+          <input type="number" id="monthlyHigh" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+    </div>
+    
+    <div class="input-section">
+      <div class="section-title">
+        <span>⚙️</span>
+        <span>Option Details</span>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Option Type</label>
+          <select id="optionType">
+            <option value="call">Call Option</option>
+            <option value="put">Put Option</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Strike Price ($)</label>
+          <input type="number" id="strikePrice" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+          <label>Premium Paid ($)</label>
+          <input type="number" id="premium" step="0.01" placeholder="0.00">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Days to Expiration</label>
+          <input type="number" id="daysToExpire" placeholder="e.g., 7 or 30">
+        </div>
+        
+        <div class="form-group">
+          <label>Number of Contracts</label>
+          <input type="number" id="contracts" value="1" min="1">
+        </div>
+      </div>
+      
+      <button class="calculate-btn" onclick="calculate()">Calculate P&L and Strategy</button>
+    </div>
+    
+    <div class="results-section" id="results">
+      <div class="input-section">
+        <div class="section-title">
+          <span>💰</span>
+          <span>Profit/Loss Analysis</span>
+        </div>
+        
+        <div class="results-grid">
+          <div class="result-card" id="breakEvenCard">
+            <h3>Break-Even Price</h3>
+            <div class="value" id="breakEven">$0.00</div>
+          </div>
+          
+          <div class="result-card" id="currentPLCard">
+            <h3>Current P&L</h3>
+            <div class="value" id="currentPL">$0.00</div>
+          </div>
+          
+          <div class="result-card" id="maxProfitCard">
+            <h3>Max Profit Potential</h3>
+            <div class="value" id="maxProfit">Unlimited</div>
+          </div>
+          
+          <div class="result-card" id="maxLossCard">
+            <h3>Max Loss</h3>
+            <div class="value" id="maxLoss">$0.00</div>
+          </div>
+        </div>
+        
+        <div class="price-targets">
+          <h3 style="margin-bottom: 15px; color: #2c3e50;">P&L at Price Targets</h3>
+          <div class="target-row">
+            <span class="target-label">At Daily High:</span>
+            <span class="target-value" id="plDaily">$0.00</span>
+          </div>
+          <div class="target-row">
+            <span class="target-label">At Weekly High:</span>
+            <span class="target-value" id="plWeekly">$0.00</span>
+          </div>
+          <div class="target-row">
+            <span class="target-label">At Monthly High:</span>
+            <span class="target-value" id="plMonthly">$0.00</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="recommendation" id="recommendation">
+        <h3>
+          <span>🎓</span>
+          <span>Strategy Recommendation</span>
+        </h3>
+        <p id="strategyText"></p>
+        
+        <div class="recommendation-grid">
+          <div class="rec-item">
+            <h4>Short-Term (7 Days)</h4>
+            <div class="rec-value" id="shortTermProb">0%</div>
+            <div class="strategy-badge" id="shortTermBadge">NEUTRAL</div>
+          </div>
+          
+          <div class="rec-item">
+            <h4>Long-Term (30 Days)</h4>
+            <div class="rec-value" id="longTermProb">0%</div>
+            <div class="strategy-badge" id="longTermBadge">NEUTRAL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Check if API key is saved
+let FINNHUB_API_KEY = localStorage.getItem('finnhub_api_key');
+
+window.addEventListener('DOMContentLoaded', function() {
+  if (!FINNHUB_API_KEY) {
+    document.getElementById('apiSetup').classList.add('show');
+  }
+});
+
+function saveApiKey() {
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (!apiKey) {
+    showError('Please enter your Finnhub API key');
+    return;
+  }
+  
+  localStorage.setItem('finnhub_api_key', apiKey);
+  FINNHUB_API_KEY = apiKey;
+  document.getElementById('apiSetup').classList.remove('show');
+  
+  const success = document.getElementById('success');
+  success.textContent = '✓ API Key saved successfully! You can now fetch live stock data.';
+  success.classList.add('show');
+  setTimeout(() => success.classList.remove('show'), 5000);
+}
+
+async function fetchStockPrice() {
+  if (!FINNHUB_API_KEY) {
+    document.getElementById('apiSetup').classList.add('show');
+    showError('Please setup your Finnhub API key first');
+    return;
+  }
+  
+  const symbol = document.getElementById('stockSymbol').value.trim().toUpperCase();
+  
+  if (!symbol) {
+    showError('Please enter a stock symbol');
+    return;
+  }
+  
+  const loading = document.getElementById('loading');
+  const error = document.getElementById('error');
+  const success = document.getElementById('success');
+  const fetchBtn = document.getElementById('fetchBtn');
+  
+  loading.classList.add('show');
+  error.classList.remove('show');
+  success.classList.remove('show');
+  fetchBtn.disabled = true;
+  fetchBtn.textContent = '⏳ Fetching...';
+  
+  try {
+    // Fetch quote data from Finnhub
+    const quoteResponse = await fetch(
+      `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_API_KEY}`
+    );
+    
+    if (!quoteResponse.ok) {
+      throw new Error('Failed to fetch stock data. Check your API key.');
+    }
+    
+    const quoteData = await quoteResponse.json();
+    
+    // Check if data is valid
+    if (quoteData.c === 0 || !quoteData.c) {
+      throw new Error('Invalid stock symbol or no data available');
+    }
+    
+    // Fetch company profile for additional info
+    const profileResponse = await fetch(
+      `https://finnhub.io/api/v1/stock/profile2?symbol=${symbol}&token=${FINNHUB_API_KEY}`
+    );
+    const profileData = await profileResponse.json();
+    
+    // Extract data
+    const currentPrice = quoteData.c; // Current price
+    const previousClose = quoteData.pc; // Previous close
+    const dayHigh = quoteData.h; // High price of the day
+    const dayLow = quoteData.l; // Low price of the day
+    const change = quoteData.d; // Change
+    const changePercent = quoteData.dp; // Percent change
+    const companyName = profileData.name || symbol;
+    
+    // Fill in the form
+    document.getElementById('currentPrice').value = currentPrice.toFixed(2);
+    document.getElementById('dailyHigh').value = dayHigh.toFixed(2);
+    
+    // Estimate weekly and monthly highs based on volatility
+    // Simple estimation: weekly = daily high * 1.03, monthly = daily high * 1.08
+    const weeklyEstimate = dayHigh * 1.03;
+    const monthlyEstimate = dayHigh * 1.08;
+    
+    document.getElementById('weeklyHigh').value = weeklyEstimate.toFixed(2);
+    document.getElementById('monthlyHigh').value = monthlyEstimate.toFixed(2);
+    
+    // Display stock info
+    displayStockInfo(symbol, companyName, currentPrice, change, changePercent, previousClose, dayHigh, dayLow);
+    
+    loading.classList.remove('show');
+    success.textContent = `✓ Successfully loaded live data for ${symbol}`;
+    success.classList.add('show');
+    setTimeout(() => success.classList.remove('show'), 5000);
+    
+  } catch (err) {
+    console.error('Error:', err);
+    loading.classList.remove('show');
+    showError(`Error: ${err.message}. Please check your API key and stock symbol.`);
+  } finally {
+    fetchBtn.disabled = false;
+    fetchBtn.textContent = '🔄 Get Live Data';
+  }
+}
+
+function displayStockInfo(symbol, name, price, change, changePercent, prevClose, high, low) {
+  const container = document.getElementById('stockInfoDisplay');
+  
+  const changeClass = change >= 0 ? 'positive' : 'negative';
+  const changeSign = change >= 0 ? '+' : '';
+  
+  const html = `
+    <div class="stock-info">
+      <div class="stock-info-header">
+        <div>
+          <div class="stock-name">${name}</div>
+          <div style="color: #666; font-size: 14px; margin-top: 4px;">${symbol}</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="stock-price">$${price.toFixed(2)}</div>
+          <div class="stock-change ${changeClass}">
+            ${changeSign}$${Math.abs(change).toFixed(2)} (${changeSign}${changePercent.toFixed(2)}%)
+          </div>
+        </div>
+      </div>
+      <div class="stock-info-row">
+        <span class="stock-info-label">Previous Close:</span>
+        <span class="stock-info-value">$${prevClose.toFixed(2)}</span>
+      </div>
+      <div class="stock-info-row">
+        <span class="stock-info-label">Day Range:</span>
+        <span class="stock-info-value">$${low.toFixed(2)} - $${high.toFixed(2)}</span>
+      </div>
+      <div class="stock-info-row">
+        <span class="stock-info-label">Data Source:</span>
+        <span class="stock-info-value" style="color: #667eea;">Finnhub (Real-time)</span>
+      </div>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+  container.style.display = 'block';
+}
+
+function showError(message) {
+  const error = document.getElementById('error');
+  error.textContent = message;
+  error.classList.add('show');
+  setTimeout(() => error.classList.remove('show'), 8000);
+}
+
+function calculate() {
+  // Get inputs
+  const currentPrice = parseFloat(document.getElementById('currentPrice').value);
+  const dailyHigh = parseFloat(document.getElementById('dailyHigh').value);
+  const weeklyHigh = parseFloat(document.getElementById('weeklyHigh').value);
+  const monthlyHigh = parseFloat(document.getElementById('monthlyHigh').value);
+  const optionType = document.getElementById('optionType').value;
+  const strikePrice = parseFloat(document.getElementById('strikePrice').value);
+  const premium = parseFloat(document.getElementById('premium').value);
+  const daysToExpire = parseInt(document.getElementById('daysToExpire').value);
+  const contracts = parseInt(document.getElementById('contracts').value);
+  
+  // Validate inputs
+  if (isNaN(currentPrice) || isNaN(strikePrice) || isNaN(premium) || isNaN(daysToExpire)) {
+    showError('Please fill in all required fields');
+    return;
+  }
+  
+  const multiplier = contracts * 100; // Each contract = 100 shares
+  
+  // Calculate break-even
+  let breakEven;
+  if (optionType === 'call') {
+    breakEven = strikePrice + premium;
+  } else {
+    breakEven = strikePrice - premium;
+  }
+  
+  // Calculate current P&L
+  let currentPL;
+  if (optionType === 'call') {
+    currentPL = (Math.max(0, currentPrice - strikePrice) - premium) * multiplier;
+  } else {
+    currentPL = (Math.max(0, strikePrice - currentPrice) - premium) * multiplier;
+  }
+  
+  // Calculate P&L at targets
+  const plDaily = calculatePL(dailyHigh, strikePrice, premium, optionType, multiplier);
+  const plWeekly = calculatePL(weeklyHigh, strikePrice, premium, optionType, multiplier);
+  const plMonthly = calculatePL(monthlyHigh, strikePrice, premium, optionType, multiplier);
+  
+  // Max loss
+  const maxLoss = -premium * multiplier;
+  
+  // Update UI
+  document.getElementById('breakEven').textContent = '$' + breakEven.toFixed(2);
+  document.getElementById('currentPL').textContent = formatMoney(currentPL);
+  document.getElementById('currentPLCard').className = 'result-card ' + (currentPL >= 0 ? 'profit' : 'loss');
+  
+  if (optionType === 'call') {
+    document.getElementById('maxProfit').textContent = 'Unlimited';
+  } else {
+    document.getElementById('maxProfit').textContent = formatMoney((strikePrice - premium) * multiplier);
+  }
+  
+  document.getElementById('maxLoss').textContent = formatMoney(maxLoss);
+  
+  document.getElementById('plDaily').textContent = formatMoney(plDaily);
+  document.getElementById('plDaily').style.color = plDaily >= 0 ? '#27ae60' : '#e74c3c';
+  
+  document.getElementById('plWeekly').textContent = formatMoney(plWeekly);
+  document.getElementById('plWeekly').style.color = plWeekly >= 0 ? '#27ae60' : '#e74c3c';
+  
+  document.getElementById('plMonthly').textContent = formatMoney(plMonthly);
+  document.getElementById('plMonthly').style.color = plMonthly >= 0 ? '#27ae60' : '#e74c3c';
+  
+  // Calculate probabilities and recommendation
+  generateRecommendation(currentPrice, strikePrice, premium, optionType, daysToExpire, dailyHigh, weeklyHigh, monthlyHigh);
+  
+  // Show results
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function calculatePL(targetPrice, strikePrice, premium, optionType, multiplier) {
+  if (optionType === 'call') {
+    return (Math.max(0, targetPrice - strikePrice) - premium) * multiplier;
+  } else {
+    return (Math.max(0, strikePrice - targetPrice) - premium) * multiplier;
+  }
+}
+
+function formatMoney(value) {
+  const sign = value >= 0 ? '+' : '';
+  return sign + '$' + Math.abs(value).toFixed(2);
+}
+
+function generateRecommendation(currentPrice, strikePrice, premium, optionType, daysToExpire, dailyHigh, weeklyHigh, monthlyHigh) {
+  // Calculate distance to strike
+  const distanceToStrike = optionType === 'call' ? 
+    ((strikePrice - currentPrice) / currentPrice * 100) :
+    ((currentPrice - strikePrice) / currentPrice * 100);
+  
+  // Calculate breakeven distance
+  const breakEven = optionType === 'call' ? strikePrice + premium : strikePrice - premium;
+  const distanceToBreakEven = Math.abs((breakEven - currentPrice) / currentPrice * 100);
+  
+  // Simple probability model based on historical volatility approximation
+  const dailyMove = Math.abs((dailyHigh - currentPrice) / currentPrice * 100);
+  const weeklyMove = Math.abs((weeklyHigh - currentPrice) / currentPrice * 100);
+  const monthlyMove = Math.abs((monthlyHigh - currentPrice) / currentPrice * 100);
+  
+  // Estimate annualized volatility
+  const estimatedVolatility = monthlyMove * Math.sqrt(12);
+  
+  // Calculate probability of profit (simplified Black-Scholes approximation)
+  const shortTermProb = calculateProbability(distanceToBreakEven, daysToExpire, estimatedVolatility, 7);
+  const longTermProb = calculateProbability(distanceToBreakEven, daysToExpire, estimatedVolatility, 30);
+  
+  // Update probability displays
+  document.getElementById('shortTermProb').textContent = shortTermProb.toFixed(1) + '% Probability';
+  document.getElementById('longTermProb').textContent = longTermProb.toFixed(1) + '% Probability';
+  
+  // Short term badge
+  const shortBadge = document.getElementById('shortTermBadge');
+  if (shortTermProb >= 55) {
+    shortBadge.textContent = 'GOOD TRADE';
+    shortBadge.className = 'strategy-badge good';
+  } else if (shortTermProb >= 45) {
+    shortBadge.textContent = 'NEUTRAL';
+    shortBadge.className = 'strategy-badge neutral';
+  } else {
+    shortBadge.textContent = 'RISKY TRADE';
+    shortBadge.className = 'strategy-badge bad';
+  }
+  
+  // Long term badge
+  const longBadge = document.getElementById('longTermBadge');
+  if (longTermProb >= 55) {
+    longBadge.textContent = 'GOOD TRADE';
+    longBadge.className = 'strategy-badge good';
+  } else if (longTermProb >= 45) {
+    longBadge.textContent = 'NEUTRAL';
+    longBadge.className = 'strategy-badge neutral';
+  } else {
+    longBadge.textContent = 'RISKY TRADE';
+    longBadge.className = 'strategy-badge bad';
+  }
+  
+  // Generate recommendation text
+  let strategyText = '';
+  
+  if (daysToExpire <= 7) {
+    if (shortTermProb >= 55) {
+      strategyText = `✅ <strong>Short-term trade looks favorable</strong>. With ${shortTermProb.toFixed(1)}% probability of profit, this ${daysToExpire}-day ${optionType} option has decent odds. The stock needs to move ${distanceToBreakEven.toFixed(2)}% to break even. Monitor closely as time decay will accelerate.`;
+    } else if (shortTermProb >= 45) {
+      strategyText = `⚠️ <strong>Moderate risk trade</strong>. This ${daysToExpire}-day ${optionType} has ${shortTermProb.toFixed(1)}% probability of profit. Time decay is a significant factor. Consider taking profits early if the position moves in your favor.`;
+    } else {
+      strategyText = `⛔ <strong>High-risk short-term trade</strong>. Only ${shortTermProb.toFixed(1)}% probability of profit with ${daysToExpire} days remaining. The stock needs to move ${distanceToBreakEven.toFixed(2)}% just to break even. Time decay will work heavily against this position.`;
+    }
+  } else if (daysToExpire <= 30) {
+    if (longTermProb >= 55) {
+      strategyText = `✅ <strong>Good longer-term setup</strong>. This ${daysToExpire}-day ${optionType} shows ${longTermProb.toFixed(1)}% probability of profit. You have more time for the stock to move ${distanceToBreakEven.toFixed(2)}% to reach break-even. Consider setting profit targets at 50-75% of max gain.`;
+    } else if (longTermProb >= 45) {
+      strategyText = `⚠️ <strong>Moderate probability trade</strong>. ${longTermProb.toFixed(1)}% chance of profit over ${daysToExpire} days. While you have more time than a weekly option, the position still requires the stock to move ${distanceToBreakEven.toFixed(2)}%. Have an exit plan ready.`;
+    } else {
+      strategyText = `⛔ <strong>Low probability trade</strong>. Only ${longTermProb.toFixed(1)}% probability of profit. Even with ${daysToExpire} days, this is a speculative trade requiring significant price movement. Consider reducing position size or looking for better entry points.`;
+    }
+  } else {
+    strategyText = `📊 <strong>Extended timeframe analysis</strong>. With ${daysToExpire} days to expiration and ${longTermProb.toFixed(1)}% probability of profit, you have substantial time value. Monitor the position and consider rolling if volatility changes significantly.`;
+  }
+  
+  document.getElementById('strategyText').innerHTML = strategyText;
+}
+
+function calculateProbability(distanceToBreakEven, daysToExpire, annualVolatility, timeframe) {
+  // Simplified probability calculation
+  const timeInYears = timeframe / 365;
+  const expectedMove = annualVolatility * Math.sqrt(timeInYears);
+  
+  // If stock needs to move X% and typical move is Y%, calculate rough probability
+  const ratio = distanceToBreakEven / expectedMove;
+  
+  // Simplified normal distribution approximation
+  let probability;
+  if (ratio <= 0.5) {
+    probability = 70;
+  } else if (ratio <= 1) {
+    probability = 50;
+  } else if (ratio <= 1.5) {
+    probability = 35;
+  } else if (ratio <= 2) {
+    probability = 25;
+  } else {
+    probability = 15;
+  }
+  
+  // Adjust for time decay
+  const decayFactor = Math.max(0.7, 1 - (daysToExpire / 365) * 0.3);
+  probability *= decayFactor;
+  
+  return Math.min(95, Math.max(5, probability));
+}
+
+// Allow Enter key to fetch stock data
+document.getElementById('stockSymbol').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    fetchStockPrice();
+  }
+});
+</script>
+</body>
+</html>
